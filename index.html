@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Get wise advice ✉️</title>
+<style>
+
+  body {
+    margin: 0;
+    font-family: 'Courier New', monospace;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #eedcaa; 
+    position: relative;
+  }
+
+ 
+  .dust {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .dust span {
+    position: absolute;
+    display: block;
+    width: 2px;
+    height: 2px;
+    background: rgba(139,69,19,0.2); 
+    border-radius: 50%;
+    animation: float 20s linear infinite;
+  }
+
+  @keyframes float {
+    0% { transform: translateY(100vh) translateX(0) scale(0.5); opacity: 0; }
+    50% { opacity: 1; }
+    100% { transform: translateY(-10vh) translateX(50px) scale(1); opacity: 0; }
+  }
+
+  
+  .letter-card {
+    width: 350px;
+    padding: 25px;
+    background: #fff8e1;
+    border: 2px solid #d2b48c;
+    border-radius: 10px;
+    box-shadow: 5px 5px 20px rgba(0,0,0,0.2);
+    position: relative;
+    z-index: 1;
+    cursor: pointer;
+    transition: transform 0.6s ease, box-shadow 0.6s ease;
+  }
+
+  .letter-card:hover {
+    transform: rotate(-2deg) scale(1.03);
+    box-shadow: 8px 8px 25px rgba(0,0,0,0.3);
+  }
+
+  
+  .letter-card h2 {
+    margin: 0;
+    font-family: 'Courier New', monospace;
+    font-size: 24px;
+    color: #5b3a29;
+  }
+
+  
+  .advice-text {
+    margin-top: 15px;
+    font-size: 18px;
+    color: #4e342e;
+    background: #fff3e0;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px dashed #d2b48c;
+    display: none;
+    opacity: 0;
+    transform: translateY(20px) rotate(-1deg);
+    transition: all 0.6s ease;
+  }
+
+  .advice-text.show {
+    display: block;
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+  }
+
+  
+  .btn {
+    margin-top: 15px;
+    padding: 8px 18px;
+    background-color: #f5deb3;
+    color: #5b3a29;
+    border: 1px solid #d2b48c;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s ease;
+  }
+
+  .btn:hover {
+    background-color: #ffe4b5;
+  }
+</style>
+</head>
+<body>
+
+<div class="dust" id="dust"></div>
+
+<div class="letter-card" onclick="flipLetter(event)">
+  <h2>📜 Get wise advice</h2>
+  <p>Click below to reveal a timeless advice!</p>
+  <button class="btn" onclick="getAdvice(event)">Open Letter ✉️</button>
+  <div class="advice-text" id="adviceBox">Loading...</div>
+</div>
+
+<script>
+  const adviceBox = document.getElementById('adviceBox');
+  const letterCard = document.querySelector('.letter-card');
+  const dustContainer = document.getElementById('dust');
+
+  
+  for (let i = 0; i < 80; i++) {
+    const dust = document.createElement('span');
+    dust.style.left = Math.random() * 100 + 'vw';
+    dust.style.animationDuration = 10 + Math.random() * 15 + 's';
+    dust.style.width = dust.style.height = 1 + Math.random() * 3 + 'px';
+    dustContainer.appendChild(dust);
+  }
+
+  function flipLetter(e){
+    letterCard.classList.toggle('flipped');
+  }
+
+  async function getAdvice(e){
+    e.stopPropagation();
+    adviceBox.classList.remove('show');
+    adviceBox.style.display = 'block';
+    adviceBox.textContent = "⏳ Fetching advice...";
+    try {
+      const res = await fetch(`https://api.adviceslip.com/advice?ts=${Date.now()}`);
+      const data = await res.json();
+      adviceBox.textContent = "✉️ " + data.slip.advice;
+      setTimeout(()=>{ adviceBox.classList.add('show'); }, 100);
+    } catch(err){
+      adviceBox.textContent = "⚠️ Error fetching advice!";
+      setTimeout(()=>{ adviceBox.classList.add('show'); }, 100);
+    }
+  }
+</script>
+
+</body>
+</html>
+
